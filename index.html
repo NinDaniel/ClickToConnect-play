@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ClickToConnect</title>
+    <!-- To be installed as an app. The last three are for an iPhone, which does not take its icon from the manifest. -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#08150c" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ClickToConnect" />
+    <script type="module" crossorigin src="./assets/index-mwY4Qn8j.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DX525F9k.css">
+    <meta name="build" content="75dd88636805">
+  </head>
+  <body>
+    <div id="game"></div>
+
+    <!-- Top left, one under the other: the stats, the ways into research and past messages, and any message about a problem. -->
+    <div id="top-left">
+      <div id="hud">
+        <div class="stat money"><span class="label">Money</span><span id="money" class="value">$0</span></div>
+        <div class="stat"><span class="label">Income / sec</span><span id="rate" class="value">$0.0</span></div>
+        <div class="stat rack"><span class="label">Rack</span><span id="rack-held" class="value">0 / 0</span></div>
+      </div>
+
+      <div id="ways-in" class="ways-in">
+        <button id="research-button" class="bracketed">Research</button>
+        <button id="messages-button" class="bracketed" aria-expanded="false" aria-controls="messages" hidden>Messages</button>
+        <!-- Only for a finger, which has no F key. -->
+        <button id="view-button" class="bracketed">View</button>
+        <!-- Only once a newer version of the game is out: it loads that, and the game goes on from where it was. -->
+        <button id="update-button" class="bracketed" hidden>New version</button>
+        <span id="research-next"></span>
+        <!-- Only while something that has failed is out of sight: it shows where. -->
+        <button id="failed" class="bracketed" hidden></button>
+      </div>
+
+      <!-- The problem messages the player has had, to read again. While it is open it stands in for the message below. -->
+      <section id="messages" aria-labelledby="messages-title" tabindex="-1">
+        <header>
+          <div id="messages-title">Messages</div>
+          <button id="messages-close" class="bracketed" aria-label="Close">X</button>
+        </header>
+        <div id="messages-list"></div>
+      </section>
+
+      <!-- A message that stays until it is dismissed: used the first time something new goes wrong. -->
+      <div id="notice">
+        <div class="notice-title"></div>
+        <!-- In a low window the text scrolls, and the buttons stay in sight. -->
+        <div class="notice-sheet">
+          <div class="notice-body"></div>
+          <div class="notice-buttons">
+            <button id="notice-close" class="bracketed">Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- The side panel for whatever is selected: what it is doing, its settings and its upgrades. -->
+    <aside id="selection">
+      <header>
+        <div id="selection-title"></div>
+        <button id="selection-close" class="bracketed" aria-label="Close">X</button>
+      </header>
+      <div id="selection-scroll">
+        <div id="selection-body"></div>
+        <div id="controls"></div>
+        <!-- One of the two at a time, so that there is less to take in. -->
+        <div id="panel-tabs">
+          <button id="tab-upgrades" class="bracketed" aria-controls="panel-upgrades">Upgrades</button>
+          <button id="tab-status" class="bracketed" aria-controls="panel-status">Status</button>
+        </div>
+        <div id="panel-upgrades">
+          <div id="upgrades"></div>
+        </div>
+        <div id="panel-status">
+          <div id="usage"></div>
+          <div id="details"></div>
+        </div>
+        <!-- On a phone, what is less urgent than the upgrades. -->
+        <section id="alike"></section>
+      </div>
+      <footer><button id="unplug-all" hidden></button><button id="remove"></button></footer>
+    </aside>
+
+    <div id="hint" role="status"></div>
+
+    <div id="toast"></div>
+
+    <!-- What a thing does, beside whatever the pointer rests on. -->
+    <div id="about" role="tooltip"></div>
+
+    <!-- For a finger: what is in hand from the shop, and the way to put it away. It stands in for the buttons beside research. -->
+    <div id="in-hand"><div id="in-hand-demo" hidden></div><span><span id="in-hand-line"></span><span id="in-hand-about" hidden></span></span><button id="in-hand-done" class="bracketed">Done</button></div>
+
+    <div id="bar">
+      <div id="tabs"></div>
+      <div id="items"></div>
+    </div>
+
+    <!-- The research tree: a screen of its own, over the board. The game keeps running behind it. -->
+    <div id="research-screen">
+      <div class="rs-head">
+        <div>
+          <div class="rs-title">Research</div>
+          <div id="research-era" class="rs-era">The 1980s</div>
+        </div>
+        <button id="research-close" class="bracketed">Close</button>
+      </div>
+      <div class="rs-note">
+        Research is made of papers. Notes come straight from a PC; the others come down a chain that ends at an R&amp;D server. Each technology asks for its own mix.
+      </div>
+      <div class="rs-scroll">
+        <div id="research-tree"><svg id="research-lines"></svg></div>
+      </div>
+    </div>
+
+    <button id="help-button" class="bracketed" aria-label="How to play" aria-expanded="false">?</button>
+    <div id="help">
+      <div class="help-title">How to play</div>
+      <!-- Each only where it can be done (src/app/app.ts). -->
+      <button id="install" class="bracketed" hidden>Install as an app</button>
+      <button id="full-screen" class="bracketed" hidden>Full screen: off</button>
+      <div id="install-how" hidden>To play it as an app, full screen: Share in Safari, then Add to Home Screen. The app starts a game of its own.</div>
+      <button id="effects" class="bracketed">Screen effects: on</button>
+      <div class="sound-row">
+        <button id="sound" class="bracketed">Sound: on</button>
+        <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume" />
+      </div>
+      <dl>
+        <dt>Earn</dt>
+        <dd>Cable a PC to something that takes its work, and tell it what to work on. From then on it sends by itself.</dd>
+        <dt>Build</dt>
+        <dd>Pick a tab at the bottom, then a device, then click a free space. Hold Shift to place several.</dd>
+        <dt>Look up</dt>
+        <dd>Rest the pointer on something in the shop to read what it does. On a touch screen, tap it.</dd>
+        <dt>Follow the work</dt>
+        <dd>Rest the pointer on a device in the office, and what has nothing to do with it fades. On a touch screen, tap the device.</dd>
+        <dt>Upgrade</dt>
+        <dd>Click a device on the board: the upgrades you can buy for it now are listed in the panel on the right, cheapest first. One purchase improves every device of that kind, now and later. What you have bought is under "Bought" at the bottom of the list.</dd>
+        <dt>Collisions</dt>
+        <dd>A hub carries one job at a time. Two that meet there are both lost: a red ring flashes on the hub. Research is how you fix it.</dd>
+        <dt>Pointing</dt>
+        <dd>With two printers in reach a PC takes turns between them. To send to one only, select the PC (or several), press "Point at one" in its panel and click the printer. File servers, accounts servers and fax machines can be pointed the same way.</dd>
+        <dt>When something goes wrong</dt>
+        <dd>The first time a new kind of problem happens, a message on the left says what it was, what to look for and how to fix it. To read a message again: the Messages button, or the M key.</dd>
+        <dt>How busy</dt>
+        <dd>Click a cable, a PC or a service: Status in its panel shows how busy it has been over the last 10 seconds. While a cable is selected, the PCs and services whose jobs crossed it are marked on the board, and so is the way those jobs took.</dd>
+        <dt>Research</dt>
+        <dd>Technologies cost papers, not money. The papers are counted at the top. Notes come from a PC set to Notes, with an R&amp;D server in its reach; documents, faxes and invoices come down a chain that ends at one. Each has the colour and the sign of the machine that makes it. Rest the pointer on a count, or tap it, to see on the board what makes it. Spend them with the Research button, or the R key.</dd>
+        <dt>Kinds of work</dt>
+        <dd>A PC does one kind of work at a time: Print, Documents for a file server, Invoices for an accounts server, or Notes for research. A PC with a question mark is waiting to be told: click it and choose. The sign on a PC shows what it does.</dd>
+        <dt>The rack</dt>
+        <dd>Every hub and bridge takes a place in the rack; the number is at the top. The rack itself is in the shop, under Network: click it to buy more places, which research puts on sale. What you plug into them is up to you: as many PCs and services as there are ports and floor for.</dd>
+        <dt>Cable</dt>
+        <dd>Drag from a free port, on the bottom edge of a device, to another device. Or click the port, and then the device. Cables are free.</dd>
+        <dt>Recable</dt>
+        <dd>Drag the plugged-in port of a PC or a service to plug that device into something else. On a hub, dragging a plugged-in port moves the hub's end. Drop on empty space to unplug. With several PCs selected, drag the port of one, and all their cables that come from the same hub go along.</dd>
+        <dt>Select</dt>
+        <dd>Click a device or cable, or drag a box around several devices. Where cables lie on top of each other, click again for the next one. Shift-click adds or removes one. The panel of a device can select all that are like it, and the panel of several changes them all at once.</dd>
+        <dt>Move</dt>
+        <dd>Drag a selected device. The whole selection moves with it.</dd>
+        <dt>Remove</dt>
+        <dd>Select something and use the panel at the top right, or press Delete. The panel of a hub or a bridge can also unplug all its cables at once.</dd>
+        <dt>Undo</dt>
+        <dd>Ctrl+Z, or Undo in the message after a removal, puts back what you last removed or unplugged, for what it was sold for.</dd>
+        <dt>Pan</dt>
+        <dd>Two-finger scroll, right-drag, or hold Space and drag.</dd>
+        <dt>Zoom</dt>
+        <dd>Pinch, or the mouse wheel. Press F to see the whole room.</dd>
+        <dt>On a touch screen</dt>
+        <dd>Tap for a click. Drag from the lower half of a device to cable it, and from the upper half to move it. Or tap a port, and then the device to plug into. One finger on empty space pans, two fingers pan and zoom. Tap the floor twice to come close, and twice again for the whole room; the View button does the same.</dd>
+        <dd>To buy, drag a device from the bar onto the board. Or tap it there, tap the board for each one you want, and press Done.</dd>
+        <dt>Sound</dt>
+        <dd>The button and volume are at the top of this list. The S key also turns sound off and on.</dd>
+        <dt>Saving</dt>
+        <dd>The game saves itself every few seconds in this browser. Jobs on the cables are not kept: a loaded network starts up afresh.</dd>
+      </dl>
+      <button id="new-game" class="bracketed">Start a new game</button>
+    </div>
+
+    <!-- The curve, the darkened corners and the scan lines of the monitor. Only looks: the pointer goes straight through. -->
+    <div id="screen" aria-hidden="true"></div>
+
+  </body>
+</html>
